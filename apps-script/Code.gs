@@ -135,13 +135,22 @@ function begin(b) {
     const have = {};
     if (hit) find("'" + clientId + "' in parents and mimeType = '" + FOLDER + "' and trashed = false")
       .forEach(function (f) { if (!have[f.name]) have[f.name] = f.id; });
-    const folders = [], counts = [];
-    (b.folders || []).slice(0, 80).forEach(function (n) {
-      n = clean(n);
-      if (have[n]) counts.push(find("'" + have[n] + "' in parents and trashed = false").length);
-      else { have[n] = createFolder(n, clientId); counts.push(0); }
-      folders.push(have[n]);
+    const names = (b.folders || []).slice(0, 80).map(clean);
+    const count = {}, missing = [];
+    names.forEach(function (n) {
+      if (count[n] !== undefined) return;
+      count[n] = 0;
+      if (have[n]) count[n] = find("'" + have[n] + "' in parents and trashed = false").length;
+      else missing.push(n);
     });
+    // All new chapter folders are created in parallel, so the client does not wait for them one by one.
+    if (missing.length) UrlFetchApp.fetchAll(missing.map(function (n) {
+      return { url: API + 'files?fields=id', method: 'post', headers: auth(), contentType: 'application/json; charset=UTF-8',
+        payload: JSON.stringify({ name: n, mimeType: FOLDER, parents: [clientId] }), muteHttpExceptions: true };
+    })).forEach(function (res, i) {
+      have[missing[i]] = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()).id : createFolder(missing[i], clientId);
+    });
+    const folders = names.map(function (n) { return have[n]; }), counts = names.map(function (n) { return count[n]; });
     return { ok: true, clientId: clientId, folders: folders, counts: counts };
   } finally { lock.releaseLock(); }
 }
