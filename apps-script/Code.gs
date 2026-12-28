@@ -46,45 +46,80 @@ function out(o) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ---------- Drive ---------- */
+
+// Every call goes through the Drive API, because the narrow drive.file permission
+// (only files this script created) does not work with DriveApp.
+const API = 'https://www.googleapis.com/drive/v3/';
+const FOLDER = 'application/vnd.google-apps.folder';
+
+function auth() { return { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }; }
+
+function check(res) {
+  const code = res.getResponseCode();
+  if (code < 200 || code > 299) throw new Error('drive ' + code + ' ' + res.getContentText().slice(0, 200));
+  return res;
+}
+
+function drive(method, path, body) {
+  const o = { method: method, headers: auth(), muteHttpExceptions: true };
+  if (body) { o.contentType = 'application/json; charset=UTF-8'; o.payload = JSON.stringify(body); }
+  return JSON.parse(check(UrlFetchApp.fetch(API + path, o)).getContentText() || '{}');
+}
+
+// All files that match a Drive query, across pages.
+function find(q) {
+  let out = [], token = '';
+  do {
+    const r = drive('get', 'files?spaces=drive&pageSize=1000&orderBy=createdTime&fields=' +
+      encodeURIComponent('nextPageToken,files(id,name,mimeType)') + '&q=' + encodeURIComponent(q) +
+      (token ? '&pageToken=' + encodeURIComponent(token) : ''));
+    out = out.concat(r.files || []); token = r.nextPageToken || '';
+  } while (token);
+  return out;
+}
+
+function esc(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
 /* ---------- תיקיות ---------- */
 
 function clean(s) {
   return String(s || '').replace(/[\/\\]/g, '-').trim().slice(0, 120) || 'ללא_שם';
 }
 
-function rootFolder() {
+function checkId(id) {
+  if (!/^[\w-]{10,}$/.test(String(id))) throw new Error('bad folder');
+  return String(id);
+}
+
+function createFolder(name, parentId) {
+  return drive('post', 'files?fields=id', { name: name, mimeType: FOLDER, parents: [parentId] }).id;
+}
+
+function rootId() {
   const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('ROOT');
-  if (id) {
-    try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {}
+  const saved = props.getProperty('ROOT');
+  if (saved) {
+    const res = UrlFetchApp.fetch(API + 'files/' + saved + '?fields=trashed', { headers: auth(), muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) { if (!JSON.parse(res.getContentText()).trashed) return saved; }
+    else if (res.getResponseCode() !== 404) check(res);   // a passing Drive error must not create a second folder
   }
-  const it = DriveApp.getRootFolder().getFoldersByName(ROOT_NAME);
-  const f = it.hasNext() ? it.next() : DriveApp.createFolder(ROOT_NAME);
-  props.setProperty('ROOT', f.getId());
-  return f;
-}
-
-function child(parent, name) {
-  const it = parent.getFoldersByName(name);
-  return it.hasNext() ? it.next() : parent.createFolder(name);
-}
-
-function countFiles(folder) {
-  let n = 0; const it = folder.getFiles();
-  while (it.hasNext()) { it.next(); n++; }
-  return n;
+  const hit = find("name = '" + esc(ROOT_NAME) + "' and mimeType = '" + FOLDER + "' and 'root' in parents and trashed = false")[0];
+  const id = hit ? hit.id : createFolder(ROOT_NAME, 'root');
+  props.setProperty('ROOT', id);
+  return id;
 }
 
 // Only accept folders that sit inside the Clipon root, `depth` levels down,
 // so nobody can use the page to write anywhere else in your Drive.
 function assertInRoot(id, depth) {
-  let f = DriveApp.getFolderById(id);
+  let f = checkId(id);
   for (let i = 0; i < depth; i++) {
-    const p = f.getParents();
-    if (!p.hasNext()) throw new Error('bad folder');
-    f = p.next();
+    const p = drive('get', 'files/' + f + '?fields=parents').parents;
+    if (!p || !p.length) throw new Error('bad folder');
+    f = p[0];
   }
-  if (f.getId() !== rootFolder().getId()) throw new Error('bad folder');
+  if (f !== rootId()) throw new Error('bad folder');
 }
 
 /* ---------- פעולות ---------- */
@@ -94,22 +129,29 @@ function assertInRoot(id, depth) {
 function begin(b) {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
-    const client = child(rootFolder(), clean(b.client));
+    const root = rootId(), name = clean(b.client);
+    const hit = find("name = '" + esc(name) + "' and mimeType = '" + FOLDER + "' and '" + root + "' in parents and trashed = false")[0];
+    const clientId = hit ? hit.id : createFolder(name, root);
+    const have = {};
+    if (hit) find("'" + clientId + "' in parents and mimeType = '" + FOLDER + "' and trashed = false")
+      .forEach(function (f) { if (!have[f.name]) have[f.name] = f.id; });
     const folders = [], counts = [];
-    (b.folders || []).slice(0, 80).forEach(function (name) {
-      const f = child(client, clean(name));
-      folders.push(f.getId()); counts.push(countFiles(f));
+    (b.folders || []).slice(0, 80).forEach(function (n) {
+      n = clean(n);
+      if (have[n]) counts.push(find("'" + have[n] + "' in parents and trashed = false").length);
+      else { have[n] = createFolder(n, clientId); counts.push(0); }
+      folders.push(have[n]);
     });
-    return { ok: true, clientId: client.getId(), folders: folders, counts: counts };
+    return { ok: true, clientId: clientId, folders: folders, counts: counts };
   } finally { lock.releaseLock(); }
 }
 
 // A small file in one request.
 function saveFile(b) {
-  assertInRoot(b.folderId, 2);
-  const blob = Utilities.newBlob(Utilities.base64Decode(b.data), b.mime || 'application/octet-stream', clean(b.name));
-  const f = DriveApp.getFolderById(b.folderId).createFile(blob);
-  return { ok: true, id: f.getId() };
+  const bytes = Utilities.base64Decode(b.data);
+  const session = startUpload({ folderId: b.folderId, name: b.name, mime: b.mime, size: bytes.length }).session;
+  check(UrlFetchApp.fetch(session, { method: 'put', contentType: b.mime || 'application/octet-stream', payload: bytes, muteHttpExceptions: true }));
+  return { ok: true };
 }
 
 // A big file (video): open a Drive resumable upload, then receive it in chunks.
@@ -123,7 +165,7 @@ function startUpload(b) {
       'X-Upload-Content-Type': b.mime || 'application/octet-stream',
       'X-Upload-Content-Length': String(b.size)
     },
-    payload: JSON.stringify({ name: clean(b.name), parents: [b.folderId] }),
+    payload: JSON.stringify({ name: clean(b.name), parents: [checkId(b.folderId)] }),
     muteHttpExceptions: true
   });
   if (res.getResponseCode() !== 200) throw new Error('start ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
@@ -178,31 +220,31 @@ function lower(h) {
 // Appends this send's title, songs and notes to the client's text file.
 function addNotes(b) {
   assertInRoot(b.clientId, 1);
-  const client = DriveApp.getFolderById(b.clientId);
   const text = String(b.text || '').slice(0, 100000);
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
-    const it = client.getFilesByName(NOTES_FILE);
-    if (it.hasNext()) {
-      const f = it.next();
-      f.setContent(f.getBlob().getDataAsString('UTF-8') + '\n\n' + text);
-    } else {
-      client.createFile(NOTES_FILE, text, MimeType.PLAIN_TEXT);
-    }
+    let id = (find("name = '" + esc(NOTES_FILE) + "' and '" + b.clientId + "' in parents and trashed = false")[0] || {}).id, before = '';
+    if (id) before = check(UrlFetchApp.fetch(API + 'files/' + id + '?alt=media', { headers: auth(), muteHttpExceptions: true })).getContentText('UTF-8');
+    else id = drive('post', 'files?fields=id', { name: NOTES_FILE, mimeType: 'text/plain', parents: [b.clientId] }).id;
+    check(UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', {
+      method: 'patch', headers: auth(), contentType: 'text/plain; charset=UTF-8',
+      payload: before ? before + '\n\n' + text : text, muteHttpExceptions: true
+    }));
   } finally { lock.releaseLock(); }
 
   if (NOTIFY_BY_EMAIL) {
     try {
-      MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
-        'קליפון: הגיעו חומרים — ' + client.getName(),
-        text + '\n\nהתיקייה ב-Drive: ' + client.getUrl() + '\n' +
+      const client = drive('get', 'files/' + b.clientId + '?fields=name,webViewLink');
+      MailApp.sendEmail(drive('get', 'about?fields=user').user.emailAddress,
+        'קליפון: הגיעו חומרים — ' + client.name,
+        text + '\n\nהתיקייה ב-Drive: ' + client.webViewLink + '\n' +
         Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'));
-    } catch (e) {}
+    } catch (e) { console.error(e); }
   }
   return { ok: true };
 }
 
 // Run this once from the editor (▶) to approve Drive + email access before deploying.
 function setup() {
-  Logger.log('תיקיית קליפון: ' + rootFolder().getUrl());
+  Logger.log('תיקיית קליפון: https://drive.google.com/drive/folders/' + rootId());
 }
