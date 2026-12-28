@@ -175,7 +175,7 @@ html,body{overscroll-behavior-y:none}
 document.documentElement.dir='rtl'; document.documentElement.lang='he';
 // The Clipon mark: a loose photo behind, a tidy yellow frame in front, and a play button.
 const MARK='<svg class="mark" viewBox="0 0 56 64" role="img" aria-label="הלוגו של קליפון"><rect class="e" x="3.2" y="16" width="2.8" height="7" rx="1.4"/><rect class="e" x="3.2" y="25" width="2.8" height="7" rx="1.4"/><rect class="e" x="50" y="20" width="2.8" height="10" rx="1.4"/><rect class="ph" x="7" y="3" width="42" height="58" rx="10"/><circle class="e" cx="28" cy="10.5" r="2.4"/><path class="sm" style="stroke-width:1.5;opacity:.7" d="M22 55.5 H34"/><path class="c" d="M38.7 24 A14 14 0 1 0 38.7 42"/><circle class="e" cx="23.5" cy="31" r="1.9"/><circle class="e" cx="31.5" cy="31" r="1.9"/><circle class="ck" cx="20.6" cy="35.6" r="1.8"/><circle class="ck" cx="34.4" cy="35.6" r="1.8"/><path class="sm" d="M23.8 36.2 Q27.5 39.6 31.2 36.2"/></svg>';
-const APP_VERSION='1.1', APP_DATE='28.12.2026';
+const APP_VERSION='1.1.1', APP_DATE='28.12.2026';
 const APP_URL='https://gzfilm.github.io/clipon/';
 const QS=new URLSearchParams(location.search);
 const GAL=QS.has('gal');   // ?gal = המסך של גל: יצירת קישורים. הרשימה נשמרת רק במכשיר שלו
@@ -675,7 +675,7 @@ $('#drawer').onclick=async e=>{ const b=e.target.closest('[data-go]'); if(!b) re
     try{ await navigator.clipboard.writeText(url); toast('הקישור הועתק. מדביקים אותו בוואטסאפ'); }catch(x){ sheet('הקישור לדף',`<div class="copybox" dir="ltr">${esc(url)}</div><br>`); } }
   else if(go==='install'){ if(installEvt&&!isInstalled()){ const p=installEvt; installEvt=null; p.prompt(); } else installSheet(); }
   else if(go==='update') checkUpdate();
-  else if(go==='about') sheet('אודות ופרטיות','<p><b>קליפון</b> עושה סדר בתמונות: מעלים אותן מהטלפון לפי פרקים, וגל עורך מהן את הקליפ.</p><p><b>פרטיות:</b> התמונות, הסרטונים וההערות מגיעים ל-Google Drive של גל זיו, רק אחרי שלוחצים "שלחו לגל". עד אז התמונות נשארות בטלפון. מי שמקבל את הקישור יכול להעלות קבצים, אבל לא לראות מה כבר נשלח.</p>');
+  else if(go==='about') sheet('אודות ופרטיות','<p><b>קליפון</b> עושה סדר בתמונות: מעלים אותן מהטלפון לפי פרקים, וגל עורך מהן את הקליפ.</p><p><b>פרטיות:</b> התמונות, הסרטונים וההערות מגיעים ל-Google Drive של גל זיו, רק אחרי שלוחצים "שלחו לגל". עד אז התמונות נשארות בטלפון. מי שמקבל את הקישור יכול להעלות קבצים, אבל לא לראות מה כבר נשלח.</p><p><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">מדיניות הפרטיות המלאה</a></p>');
 };
 
 /* ---------- reopen at the same place ---------- */
