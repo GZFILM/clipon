@@ -691,7 +691,7 @@ const pageUrl=()=>APP_URL+(PARAM?'?c='+PARAM+'&k=1':GAL?'?gal':'');
 function menu(on){
   const it=(go,ic,b,s)=>`<button type="button" class="mi" data-go="${go}">${ic}<span><b>${b}</b><small>${s}</small></span></button>`;
   if(on) $('#drawer').innerHTML=(GAL?it('home',MI.home,'בית','הלקוחות שלי')+it('new',MI.add,'לקוח חדש','יצירת דף וקישור אישי')
-      :(MINE?it('mine',MI.home,'בית','הלקוחות שלי ולקוח חדש'):it('home',MI.home,'בית','חזרה לראש הדף'))+it('share',MI.share,'שיתוף','שליחת הקישור לדף הזה למי שעוזר לכם'))
+      :(MINE?it('mine',MI.home,'הלקוחות שלי','מסך הבית ולקוח חדש'):it('home',MI.home,'בית','חזרה לראש הדף'))+it('share',MI.share,'שיתוף','שליחת הקישור לדף הזה למי שעוזר לכם'))
     +it('install',MI.install,'הורדת האייקון לטלפון',isInstalled()?'כבר מותקן כאן. ככה מוסיפים למכשיר נוסף':'או לטאבלט. נפתח כמו אפליקציה')
     +it('update',MI.update,'עדכון האפליקציה','גרסה '+APP_VERSION)+it('about',MI.about,'אודות ופרטיות','לאן מגיעות התמונות')
     +`<div class="mfoot">גרסה ${APP_VERSION} · ${APP_DATE}<br><span dir="ltr">G.Z aLAB</span></div>`;
