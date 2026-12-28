@@ -1,4 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/favicon-48.png"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="קליפון"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="description" content="דף אישי להעלאת תמונות וסרטונים לקליפ, מסודר לפי פרקים.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="קליפון"><meta property="og:title" content="קליפון · עושים סדר בתמונות">
+<meta property="og:description" content="מעלים מהטלפון תמונות, סרטונים ושירים לקליפ, מסודר לפי פרקים.">
+<meta property="og:url" content="https://gzfilm.github.io/clipon/"><meta property="og:image" content="https://gzfilm.github.io/clipon/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/favicon-48.png"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="קליפון"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>קליפון</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Karantina:wght@400;700&display=swap">
@@ -146,16 +152,33 @@ details .body{display:flex;flex-direction:column;gap:10px;padding-top:6px}
 .copybox{font-size:14px;background:var(--field);border-radius:8px;padding:10px;user-select:all;overflow-wrap:anywhere}
 .toast{position:fixed;inset:auto 0 calc(96px + env(safe-area-inset-bottom,0px)) 0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);background:var(--band);color:var(--band-fg);padding:10px 16px;border-radius:999px;font-size:15px;z-index:9}
 @media (prefers-reduced-motion:no-preference){ .toast{animation:pop .2s ease-out} @keyframes pop{from{transform:translateY(8px);opacity:.4}to{transform:none;opacity:1}} }
+html,body{overscroll-behavior-y:none}
+.band-in{position:relative}.band .logo{margin:46px 8px 0}.band-in{min-height:130px}
+.menubtn{position:absolute;top:14px;left:max(12px,env(safe-area-inset-left,0px));width:46px;height:46px;border-radius:12px;border:1.5px solid var(--band-muted);background:transparent;color:var(--band-fg);cursor:pointer;display:grid;place-items:center;padding:0}
+.menubtn svg,.mi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scrim{position:fixed;inset:0;background:rgba(6,10,19,.55);z-index:20}
+.drawer{position:fixed;inset-block:0;left:0;width:min(330px,86vw);background:var(--surface);color:var(--ink);z-index:21;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px))}
+.mi{display:flex;gap:12px;align-items:center;text-align:start;width:100%;min-height:56px;padding:8px 10px;border:0;border-radius:10px;background:none;cursor:pointer}
+.mi:hover{background:var(--field)}.mi b{display:block;font-weight:700}.mi small{display:block;color:var(--muted);font-size:14px;line-height:1.3}
+.mfoot{margin-top:auto;padding:12px 10px 0;color:var(--muted);font-size:13px}
+.sheet{border:0;border-radius:16px;padding:20px;width:min(440px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink)}
+.sheet::backdrop{background:rgba(6,10,19,.6)}.sheet h2{font-size:21px;margin-bottom:10px}.sheet p{margin-bottom:10px}.sheet ol{padding-inline-start:22px;margin:0 0 14px}.sheet li{margin-bottom:8px}
+.sheet .appicon{display:block;width:88px;height:88px;border-radius:20px;margin:0 auto 12px}
 </style>
 
 <div id="app" dir="rtl" lang="he"></div>
 <div id="toast" class="toast" dir="rtl" hidden></div>
+<div id="scrim" class="scrim" hidden></div><nav id="drawer" class="drawer" dir="rtl" aria-label="תפריט" hidden></nav>
+<dialog id="sheet" class="sheet" dir="rtl"></dialog>
 
 <script>
 document.documentElement.dir='rtl'; document.documentElement.lang='he';
 // The Clipon mark: a loose photo behind, a tidy yellow frame in front, and a play button.
 const MARK='<svg class="mark" viewBox="0 0 56 64" role="img" aria-label="הלוגו של קליפון"><rect class="e" x="3.2" y="16" width="2.8" height="7" rx="1.4"/><rect class="e" x="3.2" y="25" width="2.8" height="7" rx="1.4"/><rect class="e" x="50" y="20" width="2.8" height="10" rx="1.4"/><rect class="ph" x="7" y="3" width="42" height="58" rx="10"/><circle class="e" cx="28" cy="10.5" r="2.4"/><path class="sm" style="stroke-width:1.5;opacity:.7" d="M22 55.5 H34"/><path class="c" d="M38.7 24 A14 14 0 1 0 38.7 42"/><circle class="e" cx="23.5" cy="31" r="1.9"/><circle class="e" cx="31.5" cy="31" r="1.9"/><circle class="ck" cx="20.6" cy="35.6" r="1.8"/><circle class="ck" cx="34.4" cy="35.6" r="1.8"/><path class="sm" d="M23.8 36.2 Q27.5 39.6 31.2 36.2"/></svg>';
-const TEST=true;          // public client page: no admin screen
+const APP_VERSION='1.1', APP_DATE='28.12.2026';
+const APP_URL='https://gzfilm.github.io/clipon/';
+const QS=new URLSearchParams(location.search);
+const GAL=QS.has('gal');   // ?gal = המסך של גל: יצירת קישורים. הרשימה נשמרת רק במכשיר שלו
 // ===== הגדרות =====
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwYR4P7_yj2Aj2CuAfhsabRccnpPOpzMmX4sSDnBJ-6-7a6l3IFya-4h3Yisxuk9e3v/exec';      // כתובת ה-Web App של Google Apps Script (נגמרת ב-/exec). ריק = מצב בדיקה, שום דבר לא נשלח.
 const CHUNK=8*1024*1024;  // גודל חתיכה בהעלאת סרטונים (חייב להיות כפולה של 256KB)
@@ -230,17 +253,34 @@ const placeAt=(ch,n)=>{const mi=ALL.indexOf(n); if(mi<0) return ch.length; for(l
 const OPTIONAL_OLD=['גן','סבא וסבתא','חתונה','נכדים','משפחה קרובה','משפחה (בני דודים, דודים, אחיינים)','בית ספר','לימודים','עבודה','תחביבים','ספורט','אני והכלב שלי'];  // offered in the new-client form, not in any default list // chapters with their own limit
 const maxOf=name=>LIMITS[name]||35;   // files per chapter
 
-const PARAM=new URLSearchParams(location.search).get('c')||'';
+const PARAM=GAL?'':QS.get('c')||'';
 const CFG=(()=>{ if(!PARAM) return null; try{ const b=atob(PARAM.replace(/-/g,'+').replace(/_/g,'/'));
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))); }catch(e){ return null; } })();
 const SKEY='clipon:'+(PARAM||'test');
+// The installed icon opens the bare address, so go back to the page it was installed from.
+const isInstalled=()=>{ try{ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; } };
+const IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/android/i.test(navigator.userAgent);
+try{
+  if(GAL) localStorage.setItem('clipon:isgal','1'); else if(PARAM) localStorage.setItem('clipon:last',PARAM);
+  if(!GAL&&!PARAM&&isInstalled()){ const last=localStorage.getItem('clipon:last');
+    if(localStorage.getItem('clipon:isgal')) location.replace('?gal'); else if(last) location.replace('?c='+last+'&k=1'); }
+}catch(e){}
+if(IS_IOS&&(GAL||PARAM)) document.querySelector('link[rel=manifest]').remove();   // without a manifest iOS saves this exact address
 let state={clients:[{id:'client',name:'',type:'bday',age:null,chapters:BDAY.filter(n=>!['צבא','עבודה','קריירה'].includes(n)),title:'',links:[],song:'',notes:'',revision:'',sent:false,sends:0}],current:'client'};
 if(CFG){ const c=state.clients[0]; c.name=String(CFG.n||'').slice(0,80); if(TYPES[CFG.t]) c.type=CFG.t; c.age=+CFG.a||null;
   // chapters: a number points into the shared chapter list (ALL), a string is a custom chapter
   if(Array.isArray(CFG.ch)&&CFG.ch.length) c.chapters=CFG.ch.map(x=>typeof x==='number'?poolOf(c.type)[x]:String(x).slice(0,60)).filter(Boolean).slice(0,40); }
 try{ const s=JSON.parse(localStorage.getItem(SKEY)||'null'); const c=state.clients[0];
   if(s){ ['title','song','notes','revision'].forEach(k=>{ if(typeof s[k]==='string') c[k]=s[k]; }); if(Array.isArray(s.links)) c.links=s.links; c.sent=!!s.sent; c.sends=+s.sends||0; } }catch(e){}
-const save=()=>{ try{ const c=state.clients[0]; localStorage.setItem(SKEY,JSON.stringify({title:c.title,links:c.links,song:c.song,notes:c.notes,revision:c.revision,sent:c.sent,sends:c.sends})); }catch(e){} };
+const GKEY='clipon:gal';
+if(GAL){ state={clients:[],current:''}; try{ const g=JSON.parse(localStorage.getItem(GKEY)||'null'); if(g&&Array.isArray(g.clients)) state={clients:g.clients.filter(c=>c&&TYPES[c.type]&&Array.isArray(c.chapters)),current:'',templates:g.templates||{}}; }catch(e){} }
+// The client's page is described inside the link itself. Numbers point into ALL, so never reorder or remove names there: only add at the end.
+const linkOf=c=>{ const pool=poolOf(c.type), o={n:c.name,t:c.type,ch:c.chapters.map(n=>{ const i=pool.indexOf(n); return i<0?n:i; })}; if(c.age) o.a=c.age;
+  return APP_URL+'?c='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&k=1'; };
+const msgOf=c=>`היי ${c.name.split(' ')[0]}, כאן מעלים את התמונות והסרטונים ל${TYPES[c.type].noun||'קליפ'}, מסודר לפי פרקים:\n${linkOf(c)}`;
+const save=()=>{ if(GAL){ try{ localStorage.setItem(GKEY,JSON.stringify({clients:state.clients,templates:state.templates||{}})); }catch(e){ toast('לא הצלחתי לשמור במכשיר הזה'); } return; }
+  try{ const c=state.clients[0]; localStorage.setItem(SKEY,JSON.stringify({title:c.title,links:c.links,song:c.song,notes:c.notes,revision:c.revision,sent:c.sent,sends:c.sends})); }catch(e){} };
 
 const files={};            // "clientId:chapterIndex" -> [{id,url,video,note,example,name}]  (in memory only)
 const fl=(c,i)=>files[c.id+':'+i]||(files[c.id+':'+i]=[]);
@@ -270,9 +310,7 @@ const folder=c=>(c.name+' '+typeLabel(c)).trim().replace(/\//g,'-').replace(/\s+
 function toast(t,ms){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms||2400)}
 
 function shell(view,inner){
-  if(TEST) return (SCRIPT_URL?'':`<div class="demo"><div class="demo-in"><span>מצב בדיקה: כתובת השליחה עוד לא הוגדרה, אז שום דבר לא נשלח.</span></div></div>`)+inner;
-  return `<div class="demo"><div class="demo-in"><span>דמו. הקבצים לא נשמרים ולא נשלחים לשום מקום.</span>
-    <nav class="tabs" aria-label="תצוגה"><a href="#clients" ${view==='clients'?'aria-current="page"':''}>המסך שלך</a><a href="#client-page" ${view==='client-page'?'aria-current="page"':''}>מה ${esc(((cur()||{}).name||'הלקוח').split(' ')[0])} רואה</a></nav></div></div>`+inner;
+  return (SCRIPT_URL?'':`<div class="demo"><div class="demo-in"><span>מצב בדיקה: כתובת השליחה עוד לא הוגדרה, אז שום דבר לא נשלח.</span></div></div>`)+inner;
 }
 
 /* ---------- client page ---------- */
@@ -316,7 +354,7 @@ function clientView(){
       <p class="hint"><strong>הכול בפוקוס.</strong> תמונה מטושטשת לא תעבוד.</p>`,'AI');
   const n=counts(c);
   return shell('client-page',`
-  <header class="band"><div class="band-in">${MARK}<div class="logo" role="img" aria-label="הלוגו של GALZIV"></div>
+  <header class="band"><div class="band-in"><button type="button" class="menubtn" data-act="menu" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>${MARK}<div class="logo" role="img" aria-label="הלוגו של GALZIV"></div>
     <div class="band-txt"><span class="appname"><b>קליפון</b><small>עושים סדר בתמונות...</small></span><h1>${first?first+', ':''}מכינים את ה${noun}</h1><span class="sub">${esc(typeLabel(c))}</span></div></div></header>
   <main class="main">
     <section class="card"><ol class="steps">
@@ -385,34 +423,27 @@ function adminView(){
       ${draft.err?`<p class="err" role="alert">${esc(draft.err)}</p>`:''}
       <div class="row"><button type="button" class="btn primary grow" data-act="dsave">צור דף ללקוח</button><button type="button" class="btn" data-act="dcancel">ביטול</button></div></section>`
     :`<button type="button" class="btn primary wide" data-act="new">+ לקוח חדש</button>`;
-  const cards=state.clients.map(c=>{const n=counts(c);
-    const pill=c.sent?'<span class="pill ok">התקבלו חומרים</span>':n.t?'<span class="pill">באמצע העלאה</span>':'<span class="pill">ממתין לחומרים</span>';
-    const notes=[];c.chapters.forEach((ch,i)=>fl(c,i).forEach((f,j)=>{if(f.note)notes.push(`${pad(i+1)}_${ch} / ${pad(j+1)}: ${f.note}`)}));
-    return `<section class="card" id="card-${c.id}"><div class="client-top"><div><h2>${esc(c.name)}</h2><span class="hint">${esc(typeLabel(c))} · ${countTxt(c)}</span></div>${pill}</div>
-      <div class="row"><button type="button" class="btn grow" data-act="open" data-id="${c.id}">פתח את דף הלקוח</button><button type="button" class="btn grow" data-act="copy" data-id="${c.id}">העתק הודעה לווטסאפ</button></div>
+  const cards=state.clients.map(c=>`<section class="card" id="card-${c.id}"><div class="client-top"><div><h2>${esc(c.name)}</h2><span class="hint">${esc(typeLabel(c))} · ${c.chapters.length} פרקים</span></div></div>
+      <button type="button" class="btn primary wide" data-act="wa" data-id="${c.id}">שליחת הקישור ללקוח</button>
+      <div class="row"><button type="button" class="btn grow" data-act="copy" data-id="${c.id}">העתקת ההודעה</button><a class="btn grow" href="${esc(linkOf(c))}" target="_blank" rel="noopener">פתיחת הדף</a></div>
       ${copyText&&copyText.id===c.id?`<div class="copybox">${esc(copyText.t)}</div>`:''}
-      <details ${openD===c.id?'open':''}><summary>פרקים ומה שמגיע ל-Google Drive</summary><div class="body">
-        <div class="tree"><span>${esc(folder(c))}/</span>${c.chapters.map((ch,i)=>`<span class="in"><span>${pad(i+1)}_${esc(ch.replace(/\s+/g,'_'))}/</span><span>${fl(c,i).length} קבצים</span></span>`).join('')}<span class="in"><span>${pad(c.chapters.length+1)}_השלמות/</span><span>${fl(c,'extra').length} קבצים</span></span><span class="in"><span>AI_סרטון/ *</span><span>${fl(c,'ai').length} קבצים</span></span><span class="in"><span>מוזיקה_והערות.txt</span><span></span></span></div>
-        <p class="kv"><b>כותרת פתיחה:</b> ${c.title?esc(c.title):'עוד לא נכתבה'}</p>
-        <p class="kv"><b>מוזיקה:</b> ${c.links.length||c.song?esc(c.links.concat(c.song||[]).join(' , ')):'עוד לא נבחרה'}</p>
-        ${c.notes?`<p class="kv"><b>הערות:</b> ${esc(c.notes)}</p>`:''}
-        ${notes.length?`<p class="kv"><b>הערות לקבצים:</b><br>${notes.map(esc).join('<br>')}</p>`:''}
-        ${c.revision?`<p class="kv"><b>תיקונים:</b> ${esc(c.revision)}</p>`:''}
+      ${c.changed?`<p class="err" role="status">הפרקים השתנו אחרי שהקישור נשלח. שלח ללקוח את הקישור החדש.</p>`:''}
+      <details ${openD===c.id?'open':''}><summary>הפרקים והתיקיות ב-Google Drive</summary><div class="body">
+        <div class="tree"><span>${esc(folder(c))}/</span>${c.chapters.map((_,i)=>`<span class="in"><span>${esc(folderOf(c,i))}/</span></span>`).join('')}<span class="in"><span>${esc(folderOf(c,'extra'))}/</span></span><span class="in"><span>AI_סרטון/</span></span></div>
         <p class="kv"><b>הפרקים של הלקוח (ה-× מוריד פרק):</b></p>
         <div class="chips">${c.chapters.map((n,i)=>`<span class="chip static">${esc(n)} (${maxOf(n)})<button type="button" class="x" data-act="crm" data-id="${c.id}" data-i="${i}" aria-label="הורד את הפרק ${esc(n)}">×</button></span>`).join('')}</div>
-        ${confirmRm&&confirmRm.id===c.id?`<p class="err" role="alert">בפרק "${esc(c.chapters[confirmRm.i])}" יש ${fl(c,confirmRm.i).length} קבצים שהלקוח העלה. לחץ שוב על ה-× שלו כדי להוריד אותו בכל זאת.</p>`:''}
         ${(o=>o.length?`<p class="kv"><b>לפתוח ללקוח פרק נוסף:</b></p><div class="chips">${o.map(n=>`<button type="button" class="chip" data-act="copt" data-id="${c.id}" data-n="${esc(n)}">+ ${esc(n)} (${maxOf(n)})</button>`).join('')}</div>`:'')(poolOf(c.type).filter(n=>!c.chapters.includes(n)&&!c.chapters.includes('ה'+n)))}
-        <div class="row"><button type="button" class="btn small danger" data-act="del" data-id="${c.id}">${confirmDel===c.id?'בטוח? לחץ שוב למחיקה':'מחק לקוח'}</button></div>
-      </div></details></section>`}).join('');
+        <div class="row"><button type="button" class="btn small danger" data-act="del" data-id="${c.id}">${confirmDel===c.id?'בטוח? לחץ שוב':'הסרה מהרשימה'}</button></div>
+        <p class="hint">ההסרה היא רק מהרשימה כאן. הקישור ממשיך לעבוד, והקבצים נשארים ב-Drive.</p>
+      </div></details></section>`).join('');
   return shell('clients',`
-  <header class="band"><div class="band-in">${MARK}<div class="logo" role="img" aria-label="הלוגו של GALZIV"></div>
-    <div class="band-txt"><span class="appname"><b>קליפון</b><small>עושים סדר בתמונות...</small></span><h1>הלקוחות שלי</h1><span class="sub">${state.clients.length} לקוחות · לכל אחד דף העלאה משלו</span></div></div></header>
+  <header class="band"><div class="band-in"><button type="button" class="menubtn" data-act="menu" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>${MARK}<div class="logo" role="img" aria-label="הלוגו של GALZIV"></div>
+    <div class="band-txt"><span class="appname"><b>קליפון</b><small>עושים סדר בתמונות...</small></span><h1>הלקוחות שלי</h1><span class="sub">לכל לקוח קישור משלו. הרשימה נשמרת רק במכשיר הזה.</span></div></div></header>
   <main class="main">${form}${cards||'<div class="empty">אין עדיין לקוחות. לחץ על "לקוח חדש" כדי ליצור דף העלאה ראשון.</div>'}</main>`);
 }
 
 function render(){
-  const v=TEST||location.hash==='#client-page'?'client-page':'clients';
-  document.getElementById('app').innerHTML=v==='client-page'?clientView():adminView();
+  document.getElementById('app').innerHTML=GAL?adminView():clientView();
 }
 
 /* ---------- events ---------- */
@@ -434,6 +465,7 @@ app.addEventListener('change',e=>{
 });
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act, c=cur();
+  if(a==='menu'){ menu(true); return; }
   if(a!=='del') confirmDel=null;
   if(a!=='crm') confirmRm=null;
   if(a==='sel'){ sel=(sel&&sel.id===b.dataset.id)?null:{key:b.dataset.key,id:b.dataset.id}; }
@@ -455,12 +487,12 @@ app.addEventListener('click',e=>{
     const kid=ch.indexOf('ילדות'), army=ch.indexOf('צבא'), today=ch.indexOf('היום, כללי');
     const at=placeAt(ch,n);
     for(let i=ch.length-1;i>=at;i--) files[cl.id+':'+(i+1)]=files[cl.id+':'+i]||[];   // keep uploaded files with their chapter
-    files[cl.id+':'+at]=[]; ch.splice(at,0,n); sel=null; openD=cl.id; save(); toast('הפרק "'+n+'" נפתח ללקוח'); }
+    files[cl.id+':'+at]=[]; ch.splice(at,0,n); cl.changed=!!cl.shared; sel=null; openD=cl.id; save(); toast('הפרק "'+n+'" נפתח ללקוח'); }
   else if(a==='crm'){ const cl=state.clients.find(x=>x.id===b.dataset.id), i=+b.dataset.i, cnt=fl(cl,i).length; openD=cl.id;
     if(cl.chapters.length<=1){ confirmRm=null; toast('חייב להישאר לפחות פרק אחד'); }
     else if(cnt&&!(confirmRm&&confirmRm.id===cl.id&&confirmRm.i===i)){ confirmRm={id:cl.id,i}; }
     else { for(let j=i;j<cl.chapters.length-1;j++) files[cl.id+':'+j]=files[cl.id+':'+(j+1)]||[];   // keep files with their chapter
-      delete files[cl.id+':'+(cl.chapters.length-1)]; const nm=cl.chapters.splice(i,1)[0]; confirmRm=null; sel=null; save(); toast('הפרק "'+nm+'" הורד'); } }
+      delete files[cl.id+':'+(cl.chapters.length-1)]; const nm=cl.chapters.splice(i,1)[0]; cl.changed=!!cl.shared; confirmRm=null; sel=null; save(); toast('הפרק "'+nm+'" הורד'); } }
   else if(a==='dcancel'){ draft=null; }
   else if(a==='dsave'){
     const age=+draft.age;
@@ -468,14 +500,12 @@ app.addEventListener('click',e=>{
     else if(!draft.chapters.length) draft.err='צריך לפחות פרק אחד.';
     else if(TYPES[draft.type].age&&!(age>=1&&age<=120)) draft.err='הגיל צריך להיות מספר בין 1 ל-120.';
     else { (state.templates=state.templates||{})[draft.type]=draft.chapters.slice();
-      const n={id:uid(),name:draft.name.trim(),type:draft.type,age:TYPES[draft.type].age?age:null,chapters:draft.chapters,title:'',links:[],song:'',notes:'',revision:'',sent:false};
-      state.clients.unshift(n); state.current=n.id; draft=null; save(); render(); toast('נוצר דף העלאה עבור '+n.name); return; } }
-  else if(a==='open'){ state.current=b.dataset.id; save(); sel=null; location.hash='#client-page'; window.scrollTo(0,0); return; }
-  else if(a==='copy'){ const cl=state.clients.find(x=>x.id===b.dataset.id);
-    const t=`היי ${cl.name.split(' ')[0]}, כאן מעלים את התמונות והסרטונים לקליפ, מסודר לפי פרקים: [הקישור האישי יופיע כאן בגרסה האמיתית]`;
-    copyText={id:cl.id,t};
-    try{ navigator.clipboard.writeText(t).then(()=>toast('ההודעה הועתקה'),()=>toast('סמן את הטקסט והעתק ידנית')); }catch(_){ toast('סמן את הטקסט והעתק ידנית'); } }
-  else if(a==='del'){ const id=b.dataset.id; if(confirmDel!==id){ confirmDel=id; openD=id; } else { state.clients=state.clients.filter(x=>x.id!==id); if(state.current===id) state.current=(state.clients[0]||{}).id; confirmDel=null; save(); toast('הלקוח נמחק'); } }
+      const n={id:uid(),name:draft.name.trim(),type:draft.type,age:TYPES[draft.type].age?age:null,chapters:draft.chapters};
+      state.clients.unshift(n); state.current=n.id; draft=null; save(); render(); toast('הקישור של '+n.name+' מוכן'); return; } }
+  else if(a==='wa'||a==='copy'){ const cl=state.clients.find(x=>x.id===b.dataset.id), t=msgOf(cl); cl.shared=true; cl.changed=false; save();
+    if(a==='wa'&&navigator.share){ navigator.share({text:t}).catch(()=>{}); }
+    else { copyText={id:cl.id,t}; try{ navigator.clipboard.writeText(t).then(()=>toast('ההודעה הועתקה. מדביקים אותה בוואטסאפ'),()=>toast('סמן את הטקסט והעתק ידנית')); }catch(_){ toast('סמן את הטקסט והעתק ידנית'); } } }
+  else if(a==='del'){ const id=b.dataset.id; if(confirmDel!==id){ confirmDel=id; openD=id; } else { state.clients=state.clients.filter(x=>x.id!==id); if(state.current===id) state.current=(state.clients[0]||{}).id; confirmDel=null; save(); toast('הלקוח הוסר מהרשימה'); } }
   render();
 });
 /* ---------- sending to Google Drive ---------- */
@@ -483,7 +513,8 @@ let busy=false, prog='';
 const pad3=n=>String(n).padStart(3,'0');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setProg(t){ prog=t; const el=document.querySelector('.sendbar .cnt'); if(el) el.textContent=t; }
-const warnLeave=e=>{ e.preventDefault(); e.returnValue=''; };
+const unsent=()=>Object.values(files).some(l=>l.some(f=>f.file&&!f.sent));
+addEventListener('beforeunload',e=>{ if(busy||unsent()){ e.preventDefault(); e.returnValue=''; } });   // chosen photos live only in memory
 const keysOf=c=>c.chapters.map((_,i)=>String(i)).concat(['extra','ai']);
 const folderOf=(c,k)=>(k==='extra'?pad(c.chapters.length+1)+'_השלמות':k==='ai'?'AI_סרטון':pad(+k+1)+'_'+c.chapters[+k]).replace(/[\/\\]/g,'-').replace(/\s+/g,'_');
 const extOf=name=>((String(name).match(/\.[a-z0-9]{1,5}$/i)||[''])[0]).toLowerCase();
@@ -559,7 +590,6 @@ async function doSend(){
   const c=cur(); if(busy) return;
   if(!SCRIPT_URL){ c.sent=true; save(); render(); toast('מצב בדיקה: שום דבר לא נשלח באמת'); return; }
   busy=true; prog='מתחברים ל-Drive...'; render();
-  window.addEventListener('beforeunload',warnLeave);
   const keys=keysOf(c), folders=keys.map(k=>folderOf(c,k));
   let msg='';
   try{
@@ -590,13 +620,71 @@ async function doSend(){
     c.sent=true; save();
     msg=failed?`${failed} קבצים לא נשלחו. לחצו שוב על "שלחו עדכון" כדי לנסות שוב.`:`נשלח לגל! ${doneN?doneN+' קבצים הגיעו.':'ההערות עודכנו.'}`;
   }catch(e){ console.error(e); msg='השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.'; }
-  busy=false; prog=''; window.removeEventListener('beforeunload',warnLeave);
+  busy=false; prog='';
   render(); toast(msg,7000);
 }
 
-window.addEventListener('hashchange',()=>{sel=null; if(location.hash!=='#client-page') openD=state.current; render();
-  if(location.hash!=='#client-page'){ const el=document.getElementById('card-'+state.current); if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); }});
+/* ---------- menu, same order as Gal's other apps: the icon download is always third ---------- */
+const $=q=>document.querySelector(q);
+const ico=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const MI={home:ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  share:ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
+  add:ico('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),
+  install:ico('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),
+  update:ico('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
+  about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')};
+const pageUrl=()=>APP_URL+(PARAM?'?c='+PARAM+'&k=1':GAL?'?gal':'');
+function menu(on){
+  const it=(go,ic,b,s)=>`<button type="button" class="mi" data-go="${go}">${ic}<span><b>${b}</b><small>${s}</small></span></button>`;
+  if(on) $('#drawer').innerHTML=(GAL?it('home',MI.home,'בית','הלקוחות שלי')+it('new',MI.add,'לקוח חדש','יצירת דף וקישור אישי')
+      :it('home',MI.home,'בית','חזרה לראש הדף')+it('share',MI.share,'שיתוף','שליחת הקישור לדף הזה למי שעוזר לכם'))
+    +it('install',MI.install,'הורדת האייקון לטלפון',isInstalled()?'כבר מותקן כאן. ככה מוסיפים למכשיר נוסף':'או לטאבלט. נפתח כמו אפליקציה')
+    +it('update',MI.update,'עדכון האפליקציה','גרסה '+APP_VERSION)+it('about',MI.about,'אודות ופרטיות','לאן מגיעות התמונות')
+    +`<div class="mfoot">גרסה ${APP_VERSION} · ${APP_DATE}<br><span dir="ltr">G.Z aLAB</span></div>`;
+  $('#drawer').hidden=$('#scrim').hidden=!on; if(on) $('#drawer .mi').focus(); else { const m=$('.menubtn'); if(m) m.focus({preventScroll:true}); }
+}
+$('#scrim').onclick=()=>menu(false);
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#drawer').hidden) menu(false); });
+function sheet(h,html){ $('#sheet').innerHTML=`<h2>${h}</h2>${html}<button type="button" class="btn primary wide" data-close>סגירה</button>`; $('#sheet').showModal(); }
+$('#sheet').onclick=e=>{ if(e.target.id==='sheet'||e.target.closest('[data-close]')) $('#sheet').close(); };
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; });
+addEventListener('appinstalled',()=>{ installEvt=null; toast('הותקן. מעכשיו פותחים מהאייקון'); });
+function installSheet(){
+  const here=isInstalled(), SH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F7FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  const st=here||!(IS_IOS||IS_ANDROID)?['שולחים את הקישור לדף הזה למכשיר השני ופותחים אותו שם.','<b>אייפון ואייפד:</b> ב-Safari, כפתור השיתוף '+SH+', ואז "הוסף למסך הבית".','<b>אנדרואיד:</b> ב-Chrome, שלוש הנקודות ⋮, ואז "התקנת האפליקציה".']
+    :IS_IOS?['פותחים את הדף הזה ב-<b>Safari</b>.','לוחצים על כפתור השיתוף '+SH+'.','בוחרים <b>"הוסף למסך הבית"</b>, ואז <b>"הוסף"</b>.']
+    :['לוחצים על <b>שלוש הנקודות ⋮</b> למעלה ב-Chrome.','בוחרים <b>"התקנת האפליקציה"</b> או <b>"הוספה למסך הבית"</b>.','לוחצים <b>"התקנה"</b>.'];
+  sheet('הורדת האייקון לטלפון',`<img class="appicon" src="icons/icon-192.png" alt="האייקון של קליפון"><p>${here?'האייקון כבר במכשיר הזה. ככה מוסיפים אותו למכשיר נוסף:':'ככה הדף נפתח מהאייקון, כמו אפליקציה:'}</p><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol>`);
+}
+async function checkUpdate(){
+  if(busy||unsent()){ toast('יש תמונות שעוד לא נשלחו. קודם שולחים, ואז מעדכנים.',5000); return; }
+  if(!navigator.onLine){ toast('אין חיבור לאינטרנט. נסו שוב כשיש קליטה.'); return; }
+  toast('בודקים עדכון...');
+  try{ const r=await fetch('index.html?check='+Date.now(),{cache:'no-store'}), m=(await r.text()).match(/const APP_VERSION='([^']+)'/);
+    if(!m) throw new Error('no version');
+    if(m[1]===APP_VERSION){ toast('זו הגרסה הכי חדשה ('+APP_VERSION+')'); return; }
+    toast('נמצאה גרסה '+m[1]+'. מעדכנים...'); setTimeout(()=>location.reload(),1200);
+  }catch(e){ toast('לא הצלחתי לבדוק. נסו שוב בעוד רגע.'); }
+}
+$('#drawer').onclick=async e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const go=b.dataset.go; menu(false);
+  if(go==='home'){ if(GAL){ draft=null; render(); } scrollTo(0,0); }
+  else if(go==='new'){ draft={name:'',type:'bday60',age:60,chapters:chaptersFor('bday60'),err:''}; render(); scrollTo(0,0); }
+  else if(go==='share'){ const url=pageUrl();
+    if(navigator.share){ try{ await navigator.share({title:'קליפון',text:'כאן מעלים תמונות לקליפ:',url}); return; }catch(x){ if(x&&x.name==='AbortError') return; } }
+    try{ await navigator.clipboard.writeText(url); toast('הקישור הועתק. מדביקים אותו בוואטסאפ'); }catch(x){ sheet('הקישור לדף',`<div class="copybox" dir="ltr">${esc(url)}</div><br>`); } }
+  else if(go==='install'){ if(installEvt&&!isInstalled()){ const p=installEvt; installEvt=null; p.prompt(); } else installSheet(); }
+  else if(go==='update') checkUpdate();
+  else if(go==='about') sheet('אודות ופרטיות','<p><b>קליפון</b> עושה סדר בתמונות: מעלים אותן מהטלפון לפי פרקים, וגל עורך מהן את הקליפ.</p><p><b>פרטיות:</b> התמונות, הסרטונים וההערות מגיעים ל-Google Drive של גל זיו, רק אחרי שלוחצים "שלחו לגל". עד אז התמונות נשארות בטלפון. מי שמקבל את הקישור יכול להעלות קבצים, אבל לא לראות מה כבר נשלח.</p>');
+};
+
+/* ---------- reopen at the same place ---------- */
+const SPOT=SKEY+(GAL?':gal':'')+':y'; let booted=false, spotT=0;
+const rememberSpot=()=>{ if(booted) try{ localStorage.setItem(SPOT,String(Math.round(scrollY))); }catch(e){} };
+addEventListener('scroll',()=>{ clearTimeout(spotT); spotT=setTimeout(rememberSpot,400); },{passive:true});
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) rememberSpot(); }); addEventListener('pagehide',rememberSpot);
 render();
+try{ history.scrollRestoration='manual'; scrollTo(0,+localStorage.getItem(SPOT)||0); }catch(e){} booted=true;
 </script>
 
 </body></html>
