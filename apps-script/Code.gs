@@ -31,6 +31,7 @@ function doPost(e) {
       case 'begin':  return out(begin(b));
       case 'file':   return out(saveFile(b));
       case 'start':  return out(startUpload(b));
+      case 'starts': return out(startUploads(b));
       case 'chunk':  return out(putChunk(b));
       case 'status': return out(uploadStatus(b));
       case 'notes':  return out(addNotes(b));
@@ -163,22 +164,32 @@ function saveFile(b) {
   return { ok: true };
 }
 
-// A big file (video): open a Drive resumable upload, then receive it in chunks.
-function startUpload(b) {
-  assertInRoot(b.folderId, 2);
-  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
-    method: 'post',
-    contentType: 'application/json; charset=UTF-8',
-    headers: {
-      Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
-      'X-Upload-Content-Type': b.mime || 'application/octet-stream',
-      'X-Upload-Content-Length': String(b.size)
-    },
-    payload: JSON.stringify({ name: clean(b.name), parents: [checkId(b.folderId)] }),
-    muteHttpExceptions: true
+// Opens a Drive resumable upload; the bytes then come through putChunk.
+function startUpload(b) { return { ok: true, session: openUploads([b])[0] }; }
+
+// Opens uploads for several files at once. The page then sends the bytes straight to Drive,
+// which allows it only when the upload was opened with the page's own address as Origin.
+function startUploads(b) { return { ok: true, sessions: openUploads((b.items || []).slice(0, 20), b.origin) }; }
+
+const PAGES = /^(https:\/\/gzfilm\.github\.io|http:\/\/(localhost|127\.0\.0\.1):\d+)$/;
+
+function openUploads(items, origin) {
+  const seen = {};
+  items.forEach(function (f) { if (!seen[f.folderId]) { assertInRoot(f.folderId, 2); seen[f.folderId] = true; } });
+  return UrlFetchApp.fetchAll(items.map(function (f) {
+    const headers = auth();
+    headers['X-Upload-Content-Type'] = f.mime || 'application/octet-stream';
+    headers['X-Upload-Content-Length'] = String(f.size);
+    if (PAGES.test(String(origin))) headers.Origin = origin;
+    return {
+      url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', method: 'post', headers: headers,
+      contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
+      payload: JSON.stringify({ name: clean(f.name), parents: [checkId(f.folderId)] })
+    };
+  })).map(function (res) {
+    if (res.getResponseCode() !== 200) throw new Error('start ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+    return lower(res.getAllHeaders())['location'];
   });
-  if (res.getResponseCode() !== 200) throw new Error('start ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
-  return { ok: true, session: lower(res.getAllHeaders())['location'] };
 }
 
 function putChunk(b) {
@@ -243,10 +254,13 @@ function addNotes(b) {
 
   if (NOTIFY_BY_EMAIL) {
     try {
-      const client = drive('get', 'files/' + b.clientId + '?fields=name,webViewLink');
-      MailApp.sendEmail(drive('get', 'about?fields=user').user.emailAddress,
+      const client = drive('get', 'files/' + b.clientId + '?fields=name');
+      const me = drive('get', 'about?fields=user').user.emailAddress;
+      // authuser opens the folder in this account, also on a phone signed in to several accounts.
+      const link = 'https://drive.google.com/drive/folders/' + b.clientId + '?authuser=' + encodeURIComponent(me);
+      MailApp.sendEmail(me,
         'קליפון: הגיעו חומרים — ' + client.name,
-        text + '\n\nהתיקייה ב-Drive: ' + client.webViewLink + '\n' +
+        text + '\n\nהתיקייה ב-Drive: ' + link + '\n' +
         Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'));
     } catch (e) { console.error(e); }
   }

@@ -151,6 +151,11 @@ details .body{display:flex;flex-direction:column;gap:10px;padding-top:6px}
 .kv{font-size:15px}.kv b{font-weight:500;color:var(--muted)}
 .copybox{font-size:14px;background:var(--field);border-radius:8px;padding:10px;user-select:all;overflow-wrap:anywhere}
 .toast{position:fixed;inset:auto 0 calc(96px + env(safe-area-inset-bottom,0px)) 0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);background:var(--band);color:var(--band-fg);padding:10px 16px;border-radius:999px;font-size:15px;z-index:9}
+.pbar{ display:block; height:10px; margin:0 0 6px; border-radius:99px; background:var(--line); overflow:hidden }
+.pbar i{ display:block; height:100%; min-width:10px; border-radius:99px; background:var(--accent); transition:width .4s linear }
+.pnow{ display:block; font-size:.86em; opacity:.8 }
+@media (prefers-reduced-motion:no-preference){ .pbar i{ background-image:linear-gradient(90deg,transparent 0,rgba(255,255,255,.65) 50%,transparent 100%); background-size:90px 100%; background-repeat:no-repeat; animation:flow 1.3s linear infinite }
+  @keyframes flow{ from{background-position:-90px 0} to{background-position:calc(100% + 90px) 0} } }
 @media (prefers-reduced-motion:no-preference){ .toast{animation:pop .2s ease-out} @keyframes pop{from{transform:translateY(8px);opacity:.4}to{transform:none;opacity:1}} }
 html,body{overscroll-behavior-y:none}
 .band-in{position:relative}.band .logo{margin:46px 8px 0}.band-in{min-height:130px}
@@ -175,7 +180,7 @@ html,body{overscroll-behavior-y:none}
 document.documentElement.dir='rtl'; document.documentElement.lang='he';
 // The Clipon mark: a loose photo behind, a tidy yellow frame in front, and a play button.
 const MARK='<svg class="mark" viewBox="0 0 56 64" role="img" aria-label="הלוגו של קליפון"><rect class="e" x="3.2" y="16" width="2.8" height="7" rx="1.4"/><rect class="e" x="3.2" y="25" width="2.8" height="7" rx="1.4"/><rect class="e" x="50" y="20" width="2.8" height="10" rx="1.4"/><rect class="ph" x="7" y="3" width="42" height="58" rx="10"/><circle class="e" cx="28" cy="10.5" r="2.4"/><path class="sm" style="stroke-width:1.5;opacity:.7" d="M22 55.5 H34"/><path class="c" d="M38.7 24 A14 14 0 1 0 38.7 42"/><circle class="e" cx="23.5" cy="31" r="1.9"/><circle class="e" cx="31.5" cy="31" r="1.9"/><circle class="ck" cx="20.6" cy="35.6" r="1.8"/><circle class="ck" cx="34.4" cy="35.6" r="1.8"/><path class="sm" d="M23.8 36.2 Q27.5 39.6 31.2 36.2"/></svg>';
-const APP_VERSION='1.1.1', APP_DATE='28.12.2026';
+const APP_VERSION='1.2.0', APP_DATE='28.12.2026';
 const APP_URL='https://gzfilm.github.io/clipon/';
 const QS=new URLSearchParams(location.search);
 const GAL=QS.has('gal');   // ?gal = המסך של גל: יצירת קישורים. הרשימה נשמרת רק במכשיר שלו
@@ -402,7 +407,7 @@ function clientView(){
       <textarea id="revision" data-in="revision" placeholder="למשל: להוריד את תמונה 4 בפרק צבא, להוסיף את התמונה מהטיול ליוון">${esc(c.revision)}</textarea></section>`:''}
     <div class="pad-bottom"></div>
   </main>
-  <div class="sendbar"><div class="sendbar-in"><span class="cnt" aria-live="polite">${esc(prog||countTxt(c))}</span>
+  <div class="sendbar"><div class="sendbar-in"><span class="cnt" aria-live="${busy?'off':'polite'}">${busy?progHtml():esc(countTxt(c))}</span>
     <button type="button" class="btn primary" data-act="send" ${!busy&&(n.t||c.sent)?'':'disabled'}>${busy?'שולחים...':c.sent?'שלחו עדכון':'שלחו לגל'}</button></div></div>`);
 }
 
@@ -510,9 +515,18 @@ app.addEventListener('click',e=>{
 });
 /* ---------- sending to Google Drive ---------- */
 let busy=false, prog='';
+const LANES=4;   // files going up at the same time
+const isImg=f=>/^image\//.test(f.type);
 const pad3=n=>String(n).padStart(3,'0');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function setProg(t){ prog=t; const el=document.querySelector('.sendbar .cnt'); if(el) el.textContent=t; }
+let pct=0, now='';   // percent sent, and what is going up right now
+const progHtml=()=>`<span class="pbar" role="progressbar" aria-label="התקדמות השליחה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}"><i style="width:${pct}%"></i></span><span class="ptxt">${esc(prog)}</span><span class="pnow">${esc(now)}</span>`;
+function setProg(t,p=pct,n=''){ prog=t; pct=p; now=n; const el=document.querySelector('.sendbar .cnt'), bar=el&&el.querySelector('.pbar'); if(!bar) return;
+  bar.setAttribute('aria-valuenow',Math.floor(p)); bar.firstChild.style.width=p+'%'; el.querySelector('.ptxt').textContent=t; el.querySelector('.pnow').textContent=n; }
+// Keeps the phone screen on while sending: a locked screen stops the upload.
+let wake=null;
+async function stayAwake(){ try{ if(busy&&navigator.wakeLock) wake=await navigator.wakeLock.request('screen'); }catch(_){} }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) stayAwake(); });
 const unsent=()=>Object.values(files).some(l=>l.some(f=>f.file&&!f.sent));
 addEventListener('beforeunload',e=>{ if(busy||unsent()){ e.preventDefault(); e.returnValue=''; } });   // chosen photos live only in memory
 const keysOf=c=>c.chapters.map((_,i)=>String(i)).concat(['extra','ai']);
@@ -545,25 +559,39 @@ async function shrink(file){
   }catch(e){ return file; }
 }
 
-async function uploadOne(file,folderId,name,onBytes){
-  const mime=file.type||'application/octet-stream';
-  if(file.size<=CHUNK){
-    const data=await b64(file);
-    await retry(()=>api({action:'file',folderId,name,mime,data}));
-    onBytes(file.size); return;
-  }
-  const {session}=await retry(()=>api({action:'start',folderId,name,mime,size:file.size}));
+// Opens Drive upload addresses for several files in one call to the script.
+const openSessions=items=>retry(()=>api({action:'starts',origin:location.origin,items})).then(r=>r.sessions);
+
+// Sends the file straight from the browser to Drive, from byte `pos` on. onSent gets the bytes sent so far.
+const putDirect=(session,file,pos,onSent)=>new Promise((res,rej)=>{
+  const x=new XMLHttpRequest(); let t;
+  const alive=()=>{ clearTimeout(t); t=setTimeout(()=>x.abort(),60000); };   // a minute with no movement: drop it and resume
+  x.open('PUT',session);
+  if(pos) x.setRequestHeader('Content-Range',`bytes ${pos}-${file.size-1}/${file.size}`);
+  x.upload.onprogress=e=>{ alive(); onSent(Math.min(file.size,pos+e.loaded)); };
+  x.onload=()=>{ clearTimeout(t); x.status===200||x.status===201?res():rej(new Error('put '+x.status)); };
+  x.onerror=x.onabort=()=>{ clearTimeout(t); rej(new Error('put failed')); };
+  alive(); x.send(pos?file.slice(pos):file);
+});
+
+// After a break, asks Drive how much arrived and goes on from there. If the direct way
+// does not work at all (a network that blocks it), the file goes through the script in chunks.
+async function uploadOne(file,session,onSent){
   let pos=0, fails=0;
-  while(pos<file.size){
-    const end=Math.min(pos+CHUNK,file.size);
+  for(;;){
     try{
-      const data=await b64(file.slice(pos,end));
+      if(fails<2){ await putDirect(session,file,pos,onSent); return; }
+      const end=Math.min(pos+CHUNK,file.size), data=await b64(file.slice(pos,end));
       const r=await api({action:'chunk',session,start:pos,size:file.size,data});
-      const next=r.done?file.size:r.next; onBytes(next-pos); pos=next; fails=0;
+      if(r.done) return;
+      pos=r.next; onSent(pos);
     }catch(e){
-      if(++fails>4) throw e;
-      await sleep(1500*fails*fails);
-      try{ const st=await api({action:'status',session,size:file.size}); const next=st.done?file.size:st.next; if(next>pos){ onBytes(next-pos); pos=next; } }catch(_){}
+      if(++fails>6) throw e;
+      if(fails>1) await sleep(1000*fails*fails);
+      const st=await retry(()=>api({action:'status',session,size:file.size}));
+      if(st.done) return;
+      if(st.next>pos&&fails<3) fails=0;   // it does move, so keep going the direct way
+      pos=st.next; onSent(pos);
     }
   }
 }
@@ -589,7 +617,7 @@ function notesText(c,sentNow,failed){ const ok=sentNow.length;
 async function doSend(){
   const c=cur(); if(busy) return;
   if(!SCRIPT_URL){ c.sent=true; save(); render(); toast('מצב בדיקה: שום דבר לא נשלח באמת'); return; }
-  busy=true; prog='מתחברים ל-Drive...'; render();
+  busy=true; prog='מתחברים ל-Drive...'; pct=0; now=''; render(); stayAwake();
   const keys=keysOf(c), folders=keys.map(k=>folderOf(c,k));
   let msg='';
   try{
@@ -597,30 +625,49 @@ async function doSend(){
     const jobs=[];
     keys.forEach((k,idx)=>{ let n=b.counts[idx]||0;
       fl(c,k).forEach(f=>{ if(!f.sent&&f.file) jobs.push({f,folderId:b.folders[idx],folder:folders[idx],num:++n}); }); });
-    const total=jobs.reduce((s,j)=>s+j.f.file.size,0)||1;
-    let doneB=0, doneN=0, failed=0, qi=0;
-    const upd=()=>setProg(`שולחים ${doneN} מתוך ${jobs.length} · ${Math.min(99,Math.floor(doneB*100/total))}% · לא לסגור את הדף`);
+    // Photos are shrunk before sending, so a big photo counts here as about 1.5MB. Otherwise the percent would jump.
+    jobs.forEach(j=>{ j.w=isImg(j.f.file)?Math.min(j.f.file.size,1.5e6):j.f.file.size; j.p=0; });
+    const total=jobs.reduce((s,j)=>s+j.w,0)||1, t0=Date.now();
+    let doneN=0, failed=0, qi=0, top=0;
+    const mb=n=>(n/1048576).toFixed(1);
+    const upd=()=>{
+      const p=jobs.reduce((s,j)=>s+j.w*j.p,0)/total, sec=(Date.now()-t0)/1000; top=Math.max(top,p);
+      const left=sec>8&&p>.05?sec*(1-p)/p:0, eta=!left?'':left<50?' · עוד פחות מדקה':left<100?' · עוד כדקה':` · עוד כ-${Math.round(left/60)} דקות`;
+      const live=jobs.filter(j=>j.up&&!j.end), v=live.find(j=>!isImg(j.f.file))||live[0];
+      setProg(`הגיעו ${doneN} מתוך ${jobs.length} · ${Math.min(99,Math.floor(top*100))}%${eta}`,Math.min(99,top*100),
+        v?`עכשיו: ${isImg(v.f.file)?'תמונה':'סרטון'}, ${mb(v.up.size*v.p)} מתוך ${mb(v.up.size)}MB · לא לסגור את הדף`:'מכינים את הקבצים · לא לסגור את הדף');
+    };
     upd();
+    // Files are prepared a few ahead, so the next upload address is ready before the previous file ends.
+    const ready=[]; let filling=null;
+    const fill=()=>filling||(filling=(async()=>{
+      const part=jobs.slice(qi,qi+(qi?8:LANES)); qi+=part.length; if(!part.length) return;
+      try{
+        for(const j of part){ j.blob=await shrink(j.f.file); j.name=pad3(j.num)+(extOf(j.blob.name)||extOf(j.f.name)); }
+        const s=await openSessions(part.map(j=>({folderId:j.folderId,name:j.name,mime:j.blob.type||'application/octet-stream',size:j.blob.size})));
+        part.forEach((j,i)=>{ j.session=s[i]; ready.push(j); });
+      }catch(e){ console.error(e); failed+=part.length; part.forEach(j=>{ j.blob=null; j.end=true; }); }
+    })().finally(()=>{ filling=null; }));
     const worker=async()=>{
-      while(qi<jobs.length){
-        const j=jobs[qi++], orig=j.f.file.size; let got=0;
+      for(;;){
+        while(!ready.length){ if(qi>=jobs.length&&!filling) return; await fill(); }
+        const j=ready.shift(); if(ready.length<LANES&&qi<jobs.length) fill();
+        j.up=j.blob;
         try{
-          const up=await shrink(j.f.file), scale=orig/(up.size||1), name=pad3(j.num)+(extOf(up.name)||extOf(j.f.name));
-          await uploadOne(up,j.folderId,name,d=>{ got+=d*scale; doneB+=d*scale; upd(); });
-          j.f.sent=true; j.f.driveName=j.folder+'/'+name; doneN++;
-          doneB+=orig-got;   // round off whatever the progress counter missed
-        }catch(e){ console.error(e); failed++; doneB-=got; }
-        upd();
+          await uploadOne(j.up,j.session,n=>{ j.p=n/(j.up.size||1); upd(); });
+          j.p=1; j.f.sent=true; j.f.driveName=j.folder+'/'+j.name; doneN++;
+        }catch(e){ console.error(e); failed++; j.p=0; }
+        j.end=true; j.blob=null; upd();
       }
     };
-    await Promise.all([worker(),worker(),worker()]);
-    setProg('שומרים את ההערות...');
+    await Promise.all(Array.from({length:LANES},worker));
+    setProg('הקבצים הגיעו. שומרים את ההערות...',99);
     c.sends=(c.sends||0)+1;
     await retry(()=>api({action:'notes',clientId:b.clientId,text:notesText(c,jobs.filter(j=>j.f.sent).map(j=>j.f),failed)}));
     c.sent=true; save();
     msg=failed?`${failed} קבצים לא נשלחו. לחצו שוב על "שלחו עדכון" כדי לנסות שוב.`:`נשלח לגל! ${doneN?doneN+' קבצים הגיעו.':'ההערות עודכנו.'}`;
   }catch(e){ console.error(e); msg='השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.'; }
-  busy=false; prog='';
+  busy=false; prog=''; if(wake){ wake.release().catch(()=>{}); wake=null; }
   render(); toast(msg,7000);
 }
 
